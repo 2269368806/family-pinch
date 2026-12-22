@@ -1,0 +1,1754 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; base-uri 'none'; form-action 'none'"
+    />
+    <meta
+      name="description"
+      content="把半勺、两瓶盖和家人的原声留进菜谱。拍量具、换算人数、分步计时，用一个文件把味道传下去。"
+    />
+    <meta property="og:title" content="我妈说的适量 · Pinch" />
+    <meta
+      property="og:description"
+      content="把半勺、两瓶盖和家人的原声留进菜谱。拍量具、换算人数、分步计时，用一个文件把味道传下去。"
+    />
+    <meta
+      property="og:image"
+      content="https://raw.githubusercontent.com/2269368806/family-pinch/main/assets/preview.png"
+    />
+    <title>我妈说的适量 · 家庭菜谱</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      :root {
+        --red: #b62f17;
+        --ink: #392923;
+        --cream: #fffdf4;
+        --edge: #e3d8bd;
+        --green: #345635;
+        --serif: Georgia, "Songti SC", SimSun, serif;
+      }
+      body {
+        margin: 0;
+        color: var(--ink);
+        background: #f6f0de;
+        font:
+          16px/1.65 system-ui,
+          "Microsoft YaHei",
+          sans-serif;
+      }
+      body:before {
+        content: "";
+        display: block;
+        height: 12px;
+        background:
+          repeating-linear-gradient(
+            90deg,
+            #c3412f 0 12px,
+            transparent 12px 24px
+          ),
+          #f2b39e;
+      }
+      header,
+      main,
+      footer {
+        max-width: 1120px;
+        margin: auto;
+        padding: 24px;
+      }
+      header,
+      .flex,
+      .actions,
+      .quantity,
+      nav {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      header,
+      .spread {
+        justify-content: space-between;
+      }
+      header {
+        padding-block: 23px 0;
+      }
+      .logo {
+        font: bold 24px var(--serif);
+        letter-spacing: 1px;
+      }
+      .seal {
+        display: inline-grid;
+        place-items: center;
+        background: var(--red);
+        color: var(--cream);
+        width: 39px;
+        height: 39px;
+        border-radius: 50%;
+        margin-right: 10px;
+        transform: rotate(-9deg);
+      }
+      small,
+      .muted,
+      footer {
+        font-size: 13px;
+        color: #756353;
+      }
+      button,
+      .upload,
+      input,
+      textarea,
+      select {
+        font: inherit;
+        color: inherit;
+        background: var(--cream);
+        border: 1px solid #cbbda2;
+        padding: 9px 14px;
+        border-radius: 9px;
+        max-width: 100%;
+      }
+      button,
+      .upload {
+        cursor: pointer;
+        font-weight: 600;
+        font-size: 14px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        min-height: 42px;
+      }
+      button:hover,
+      .upload:hover {
+        border-color: var(--red);
+        color: var(--red);
+      }
+      button:disabled {
+        opacity: 0.55;
+        cursor: default;
+      }
+      .primary,
+      .primary:hover {
+        background: var(--red);
+        color: white;
+        border-color: transparent;
+      }
+      .primary:hover {
+        background: #94220e;
+      }
+      .flat {
+        background: transparent;
+        border-color: transparent;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: 224px minmax(0, 1fr);
+        gap: 26px;
+      }
+      aside {
+        padding-top: 12px;
+      }
+      aside input {
+        width: 100%;
+        background: transparent;
+        margin: 14px 0;
+      }
+      #list button {
+        display: block;
+        text-align: left;
+        width: 100%;
+        padding: 14px;
+        margin: 5px 0;
+        border: 0;
+        background: transparent;
+        font-size: 16px;
+        overflow-wrap: anywhere;
+      }
+      #list small {
+        display: block;
+        font-weight: 400;
+        margin-top: 3px;
+      }
+      #list button.active {
+        background: #eae1c8;
+        box-shadow: inset 4px 0 var(--red);
+        color: var(--red);
+      }
+      .all {
+        margin-top: 18px;
+        border-top: 1px solid #d9ccb3;
+        padding-top: 15px;
+      }
+      article,
+      dialog,
+      .sheet {
+        background: var(--cream);
+        border: 1px solid var(--edge);
+        border-radius: 18px;
+        box-shadow:
+          0 4px 0 #e5d9bd,
+          0 10px 25px #885b1b09;
+        padding: clamp(20px, 3vw, 42px);
+        overflow-wrap: anywhere;
+      }
+      .hero {
+        display: grid;
+        grid-template-columns: 1fr 44%;
+        align-items: center;
+        gap: 14px;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      h1,
+      h2,
+      h3 {
+        font-family: var(--serif);
+        line-height: 1.24;
+      }
+      h1 {
+        font-size: clamp(32px, 4vw, 52px);
+        margin: 10px 0 16px;
+        letter-spacing: -1.5px;
+      }
+      h2 {
+        font-size: 23px;
+      }
+      h3 {
+        font-size: 18px;
+        margin-bottom: 10px;
+      }
+      .kicker {
+        font: bold 13px var(--serif);
+        color: var(--red);
+        letter-spacing: 2px;
+      }
+      .quote {
+        color: var(--red);
+        font: 600 18px/1.7 var(--serif);
+        border-left: 3px solid #dc8a58;
+        padding-left: 13px;
+        margin: 18px 0;
+      }
+      #art svg,
+      #art img {
+        width: 100%;
+        display: block;
+      }
+      #art img {
+        aspect-ratio: 1.35;
+        object-fit: cover;
+        border-radius: 12px;
+      }
+      .actions {
+        margin: 12px 0;
+      }
+      .actions .primary {
+        font-size: 16px;
+        padding: 11px 22px;
+      }
+      .line {
+        border-top: 1px dashed #cfbfa0;
+        margin: 24px 0;
+      }
+      .columns {
+        display: grid;
+        grid-template-columns: 40% 1fr;
+        gap: 30px;
+      }
+      .quantity {
+        color: var(--green);
+        gap: 5px;
+        font-size: 14px;
+      }
+      .quantity button {
+        width: 34px;
+        min-height: 34px;
+        padding: 0;
+        border-radius: 50%;
+      }
+      .item {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 8px;
+        border-bottom: 1px solid var(--edge);
+        padding: 13px 0;
+        font-size: 15px;
+      }
+      .item div {
+        text-align: right;
+      }
+      .item small {
+        display: block;
+      }
+      .item b {
+        font-weight: 600;
+      }
+      .step {
+        display: flex;
+        gap: 13px;
+        margin-top: 18px;
+      }
+      .step strong {
+        flex: none;
+        font: italic bold 22px var(--serif);
+        color: var(--red);
+      }
+      .tag {
+        font-size: 13px;
+        color: var(--green);
+        background: #ebedd9;
+        padding: 3px 8px;
+        display: inline-block;
+        border-radius: 6px;
+        margin-bottom: 5px;
+      }
+      .game {
+        padding: 18px;
+        background: #f8ebce;
+        border-radius: 12px;
+        margin-top: 28px;
+      }
+      .game strong {
+        color: var(--red);
+      }
+      .game p {
+        margin-top: 5px;
+      }
+      .shot {
+        padding: 2px;
+      }
+      .shot img {
+        display: block;
+        object-fit: cover;
+        border-radius: 7px;
+        width: 54px;
+        height: 54px;
+      }
+      #edit {
+        max-width: 880px;
+        margin: auto;
+      }
+      label {
+        display: block;
+        font-size: 14px;
+        font-weight: 600;
+      }
+      input,
+      textarea,
+      select {
+        width: 100%;
+        min-width: 0;
+        font-size: 16px;
+        background: #fffef9;
+        font-weight: 400;
+      }
+      textarea {
+        resize: vertical;
+        min-height: 80px;
+      }
+      .two,
+      .fields,
+      .way {
+        display: grid;
+        gap: 10px;
+        align-items: end;
+        margin: 14px 0;
+      }
+      .two {
+        grid-template-columns: 2fr 1fr;
+      }
+      .fields {
+        grid-template-columns: 1.6fr 1fr 1.4fr 1fr 1fr auto;
+      }
+      .way {
+        grid-template-columns: 1fr 1fr 1fr auto;
+      }
+      .way label:first-child {
+        grid-column: span 4;
+      }
+      .box {
+        background: #f7f1df;
+        border-radius: 10px;
+        padding: 12px;
+        margin: 10px 0;
+      }
+      .box input,
+      .box select {
+        padding: 8px;
+      }
+      .box label {
+        font-size: 13px;
+      }
+      .box .fields {
+        margin: 0 0 8px;
+      }
+      audio {
+        width: 100%;
+        max-width: 360px;
+        height: 44px;
+      }
+      dialog {
+        margin: auto;
+        width: min(620px, 94vw);
+        color: inherit;
+        max-height: 90dvh;
+      }
+      dialog::backdrop {
+        background: #24170dc2;
+      }
+      dialog img {
+        max-width: 100%;
+        max-height: 65vh;
+      }
+      #instruction {
+        font: 600 28px/1.65 var(--serif);
+        margin: 20px 0;
+      }
+      #clock {
+        font: bold 45px var(--serif);
+      }
+      #notice {
+        position: fixed;
+        left: 50%;
+        transform: translateX(-50%);
+        bottom: 24px;
+        width: max-content;
+        max-width: 90%;
+        background: var(--ink);
+        color: white;
+        border-radius: 12px;
+        padding: 12px 18px;
+        z-index: 3;
+      }
+      footer {
+        text-align: center;
+      }
+      #saveBar {
+        position: sticky;
+        bottom: 0;
+        padding: 12px 0;
+        background: var(--cream);
+        border-top: 1px solid var(--edge);
+        margin-top: 20px;
+      }
+      @media (max-width: 850px) {
+        header,
+        main,
+        footer {
+          padding: 16px;
+        }
+        .grid {
+          display: block;
+        }
+        aside {
+          padding: 0 0 12px;
+        }
+        aside input {
+          margin: 0 0 8px;
+        }
+        #list {
+          display: flex;
+          overflow: auto;
+          gap: 7px;
+        }
+        #list button {
+          width: auto;
+          white-space: nowrap;
+          padding: 9px 14px;
+          background: #fff9e9;
+        }
+        #list small,
+        aside > .kicker {
+          display: none;
+        }
+        .all {
+          margin: 0;
+          border: 0;
+          padding: 4px 0;
+        }
+        .columns {
+          gap: 20px;
+        }
+        .actions {
+          margin-top: 16px;
+        }
+      }
+      @media (max-width: 600px) {
+        .hero,
+        .columns {
+          grid-template-columns: 1fr;
+        }
+        .hero {
+          gap: 0;
+        }
+        #art {
+          grid-row: 1;
+          width: 78%;
+          max-width: 270px;
+          margin: 0 auto 12px;
+        }
+        header nav {
+          width: 100%;
+        }
+        header nav button {
+          flex: 1;
+          padding: 6px 8px;
+        }
+        header .logo {
+          font-size: 21px;
+        }
+        .fields {
+          grid-template-columns: repeat(3, 1fr);
+        }
+        .two {
+          grid-template-columns: 1.7fr 1fr;
+        }
+        .way {
+          grid-template-columns: 1fr 1fr 1fr auto;
+        }
+        .way select {
+          padding: 8px 2px;
+        }
+        .box {
+          padding: 8px;
+        }
+        #edit {
+          padding: 14px;
+        }
+        main {
+          padding: 6px 12px;
+        }
+        h1 {
+          font-size: 35px;
+        }
+        .actions {
+          gap: 7px;
+        }
+        .actions button,
+        .actions .primary {
+          padding: 9px 11px;
+          font-size: 14px;
+        }
+        .game {
+          padding: 12px;
+        }
+        .brand {
+          width: 100%;
+        }
+      }
+      @media print {
+        body {
+          background: white;
+        }
+        body:before,
+        aside,
+        header nav,
+        .actions,
+        button,
+        .game,
+        footer,
+        audio,
+        #notice,
+        .muted {
+          display: none !important;
+        }
+        .grid {
+          display: block;
+        }
+        article {
+          box-shadow: none;
+          border: none;
+          padding: 0;
+        }
+        #art {
+          max-width: 250px;
+        }
+        .shot {
+          display: block;
+        }
+        .step,
+        .item {
+          break-inside: avoid;
+        }
+        .columns {
+          display: grid;
+          grid-template-columns: 40% 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="logo"><span class="seal">家</span>我妈说的适量</div>
+      <nav id="tools">
+        <button id="import">导入</button><button id="backup">备份整本</button
+        ><button class="primary" id="new">＋ 记一道菜</button>
+      </nav>
+    </header>
+    <main>
+      <div id="read" class="grid">
+        <aside>
+          <div class="kicker">家里的菜谱　 /　<span id="count"></span></div>
+          <input
+            type="search"
+            id="search"
+            placeholder="搜索菜名、食材、家人"
+            aria-label="搜索菜谱"
+          />
+          <div id="list"></div>
+          <div class="all">
+            <button id="lucky" class="flat">⚄　今天吃哪道？</button>
+          </div>
+        </aside>
+        <article>
+          <div class="hero">
+            <div>
+              <div class="kicker" id="by"></div>
+              <h1 id="title"></h1>
+              <p id="sub" class="muted"></p>
+              <p id="quote" class="quote"></p>
+              <div id="voice"></div>
+            </div>
+            <div id="art"></div>
+          </div>
+          <div class="actions">
+            <button class="primary" id="cook">开始做菜　→</button
+            ><button id="change">编辑</button
+            ><button id="share">分享菜谱</button
+            ><button id="print">打印</button>
+          </div>
+          <div class="line"></div>
+          <div class="columns">
+            <section>
+              <div class="flex spread">
+                <h2>备好食材</h2>
+                <div class="quantity">
+                  <button id="less" aria-label="减少人数">−</button
+                  ><b id="people"></b
+                  ><button id="more" aria-label="增加人数">＋</button>
+                </div>
+              </div>
+              <div id="items"></div>
+              <p class="muted" style="margin-top: 12px">
+                份量按比例估算，盐和调料请先少放。火候、时间按原方参考。
+              </p>
+            </section>
+            <section>
+              <h2>跟着做</h2>
+              <div id="steps"></div>
+            </section>
+          </div>
+          <div class="game">
+            <div class="flex spread">
+              <strong>饭桌小纸条</strong><button id="draw">再抽一张 ↻</button>
+            </div>
+            <p id="challenge"></p>
+          </div>
+          <div class="flex spread" style="margin-top: 20px">
+            <small id="info"></small
+            ><button class="flat" id="delete">移除这道菜</button>
+          </div>
+        </article>
+      </div>
+      <form id="edit" class="sheet" hidden>
+        <div class="flex spread">
+          <h2 id="editing"></h2>
+          <button type="button" id="cancel">取消</button>
+        </div>
+        <div class="two">
+          <label
+            >菜名<input
+              id="dish"
+              required
+              maxlength="45"
+              placeholder="番茄炒蛋" /></label
+          ><label
+            >跟谁学的<input id="author" maxlength="30" placeholder="妈妈"
+          /></label>
+        </div>
+        <div class="two">
+          <label
+            >那句叮嘱<input
+              id="note"
+              maxlength="160"
+              placeholder="出锅前再撒葱花。" /></label
+          ><label
+            >原方几人份<input
+              type="number"
+              min="1"
+              max="50"
+              id="serves"
+              required
+          /></label>
+        </div>
+        <div class="flex">
+          <button id="photo" type="button">＋ 成品照片</button>
+          <div id="cover"></div>
+        </div>
+        <div class="line"></div>
+        <h3>留一段原声</h3>
+        <div class="flex">
+          <button type="button" id="record">● 录一段</button
+          ><button type="button" id="upload">导入音频</button
+          ><button type="button" id="removeAudio">移除声音</button
+          ><small id="duration"></small>
+        </div>
+        <div id="preview"></div>
+        <small
+          >请先征得家人同意。可录 2 分钟，或选 5 MB
+          以内的音频。分享菜谱和备份时会包含原声及照片。</small
+        >
+        <div class="line"></div>
+        <h3>食材和家里的量具</h3>
+        <p class="muted">
+          比如酱油 2 瓶盖，每瓶盖 6
+          毫升。可用量杯实测或称重，不知道就留空。点照片可放大。
+        </p>
+        <div id="ingredients"></div>
+        <button id="add" type="button">＋ 加食材</button>
+        <div class="line"></div>
+        <h3>步骤、火候与计时</h3>
+        <div id="method"></div>
+        <button id="nextStep" type="button">＋ 加步骤</button>
+        <div id="saveBar" class="flex spread">
+          <small id="saveMessage" role="status"
+            >保存在此浏览器，记得备份。</small
+          ><button class="primary" id="save" type="submit">保存菜谱</button>
+        </div>
+      </form>
+    </main>
+    <footer>
+      PINCH　 /　家庭菜谱簿　
+      ·　内容只存当前浏览器，清理数据前请备份。浏览器之间可用备份文件搬家。
+    </footer>
+    <dialog id="zoom">
+      <div class="flex spread">
+        <b id="caption"></b><button id="hide">关闭</button>
+      </div>
+      <img id="big" alt="照片放大" />
+    </dialog>
+    <dialog id="kitchen">
+      <div class="flex spread">
+        <b id="stage"></b><button id="exit">退出做菜</button>
+      </div>
+      <div class="line"></div>
+      <div id="listen"></div>
+      <p class="tag" id="fire"></p>
+      <div id="instruction"></div>
+      <div class="flex">
+        <output id="clock"></output><button id="start">开始计时</button
+        ><button id="reset">重置</button>
+      </div>
+      <p id="remind" role="status"></p>
+      <div class="line"></div>
+      <details>
+        <summary>查看本次用量</summary>
+        <div id="amounts"></div>
+      </details>
+      <div class="flex spread" style="margin-top: 24px">
+        <button id="back">← 上一步</button
+        ><button class="primary" id="forward">下一步 →</button>
+      </div>
+    </dialog>
+    <dialog id="give">
+      <h2>把这道菜带去另一家</h2>
+      <p style="margin: 18px 0">
+        下载单道菜谱文件，家人在「我妈说的适量」里点导入，就能看到原方、照片和录音。分享前请确认有权转发。
+      </p>
+      <div class="flex">
+        <button class="primary" id="single">下载菜谱文件</button
+        ><button id="plain">复制当前用量和步骤</button
+        ><button id="close">关闭</button>
+      </div>
+    </dialog>
+    <div id="notice" role="status" hidden></div>
+    <input
+      id="input"
+      type="file"
+      hidden
+      accept=".json,application/json"
+    /><input id="picture" type="file" hidden accept="image/*" /><input
+      id="sound"
+      type="file"
+      hidden
+      accept="audio/*"
+    />
+    <script>
+      "use strict";
+      const $ = (id) => document.getElementById(id),
+        txt = (id, s) => ($(id).textContent = s);
+      function el(tag, text, cn) {
+        let o = document.createElement(tag);
+        if (text != null) o.textContent = text;
+        if (cn) o.className = cn;
+        return o;
+      }
+      function btn(label, fn) {
+        let o = el("button", label);
+        o.type = "button";
+        o.onclick = fn;
+        return o;
+      }
+      let timer;
+      function say(s) {
+        clearTimeout(timer);
+        txt("notice", s);
+        $("notice").hidden = false;
+        timer = setTimeout(() => ($("notice").hidden = true), 4100);
+      }
+      const heat = [
+        "不开火",
+        "小火",
+        "中小火",
+        "中火",
+        "中大火",
+        "大火",
+        "关火",
+        "烤箱",
+        "其他",
+      ];
+      const examples = [
+        [
+          "番茄炒蛋",
+          "妈妈",
+          "番茄得炒到起沙，别急着把蛋倒回去。",
+          2,
+          [
+            ["番茄", 2, "个"],
+            ["鸡蛋", 3, "个"],
+            ["盐", 0.5, "小瓷勺", 4, "克"],
+            ["食用油", 2, "汤匙", 15, "毫升"],
+            ["葱花", 1, "小把"],
+          ],
+          [
+            ["番茄切块，鸡蛋加一半盐打散，葱切碎。", 0],
+            ["锅热放一半油，倒入蛋液，轻轻推到凝固后盛出。", 4, 50],
+            ["剩下的油烧热，放番茄和余下的盐，炒到出汁。", 3, 180],
+            ["把蛋倒回锅里，翻匀至熟透，撒葱花。", 3, 40],
+          ],
+        ],
+        [
+          "葱油拌面",
+          "爸爸",
+          "葱白先下，葱绿最后下，别把葱熬黑了。",
+          2,
+          [
+            ["细面", 180, "克"],
+            ["小葱", 4, "根"],
+            ["油", 3, "汤匙", 15, "毫升"],
+            ["生抽", 2, "瓶盖", 6, "毫升"],
+            ["糖", 0.5, "茶匙", 4, "克"],
+          ],
+          [
+            ["葱洗净擦干切段，葱白、葱绿分开。生抽和糖调匀。", 0],
+            ["冷油下葱白，慢慢熬香，加葱绿，炸到金黄后关火。", 1, 240],
+            ["另起锅，水开下面，按包装说明煮熟，沥干。", 5],
+            ["浇上葱油，拌入调好的酱汁，趁热吃。", 6],
+          ],
+        ],
+        [
+          "小米南瓜粥",
+          "外婆",
+          "南瓜挑粉糯的，出锅前用勺背轻轻压几下。",
+          3,
+          [
+            ["小米", 0.5, "饭碗", 160, "克"],
+            ["南瓜", 250, "克"],
+            ["清水", 4, "饭碗", 220, "毫升"],
+          ],
+          [
+            ["南瓜去皮切丁，小米淘洗干净。", 0],
+            ["水烧开，下小米和南瓜，再次煮开后搅拌。", 5],
+            ["转小火留缝慢熬，偶尔搅拌，煮到米粒开花、南瓜软烂。", 1, 1500],
+            ["压碎几块南瓜，搅匀后稍晾再喝。", 6],
+          ],
+        ],
+      ].map(([name, author, note, serves, items, steps], i) => ({
+        name,
+        author,
+        note,
+        serves,
+        art: i,
+        items: items.map(([name, q, u, k = 0, unit = "毫升"]) => ({
+          name,
+          q,
+          u,
+          k,
+          unit,
+        })),
+        steps: steps.map(([text, h, sec = 0]) => ({ text, h, sec })),
+        sample: true,
+      }));
+
+      function plate(style) {
+        let food = "",
+          seed = 389,
+          rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+        for (let i = 0; i < 44; i++) {
+          const t = i * 2.4,
+            r = Math.sqrt(44 - i) * 14,
+            x = 157 + Math.cos(t) * r * 1.12,
+            y = 113 + Math.sin(t) * r * 0.67;
+          const egg = i % 3 === 1;
+          let path =
+            style === 0
+              ? egg
+                ? '<path fill="#ffd056" d="M-27 3Q-39-17-13-16Q3-28 14-17Q34-16 26-1Q41 21 10 17Q-9 32-15 17Q-34 21-27 3Z"/><path d="M-20-4q4-9 12-5M2 9q12 5 16-4" stroke="#fff3ae" stroke-width="5" fill="none"/>'
+                : '<path fill="#e74320" d="M-26-13Q-23 24 7 20Q26 19 30-13Z"/><path fill="#ff8041" d="M-19-10Q-10 11 1 11L-4-10M6-10L9 11Q21 7 23-10"/><path d="M-10-3l3 3M15-4l-2 4" stroke="#ffe397" stroke-width="3"/>'
+              : style === 1
+                ? '<path d="M-30-4Q0-36 24-7T-9 6T20 13" stroke="#e0a046" stroke-width="7" fill="none"/><path d="M-30-4Q0-36 24-7T-9 6T20 13" stroke="#ffdc79" stroke-width="3" fill="none"/>'
+                : '<rect x="-17" y="-12" width="36" height="27" rx="6" fill="#ff9f20"/><path d="M-10-6h18" stroke="#ffdd67" stroke-width="5"/>';
+          food +=
+            '<g transform="translate(' +
+            x +
+            " " +
+            y +
+            ") rotate(" +
+            (rand() * 110 - 55) +
+            ')" stroke="#ad4d1d" stroke-width="1.5">' +
+            path +
+            "</g>";
+        }
+        for (let i = 0; i < 28; i++)
+          food +=
+            '<rect x="' +
+            (56 + rand() * 197) +
+            '" y="' +
+            (68 + rand() * 87) +
+            '" width="12" height="6" rx="2" fill="' +
+            (style === 2 ? "#fff5b9" : i % 2 ? "#377244" : "#88a539") +
+            '" transform="rotate(' +
+            (rand() * 45 - 22) +
+            ' 155 112)"/>';
+        return (
+          '<svg viewBox="0 0 320 242" aria-label="示例菜品插画" role="img"><ellipse cx="165" cy="143" rx="149" ry="95" fill="#dfc99f"/><ellipse cx="157" cy="121" rx="154" ry="106" fill="#fffbec" stroke="#2d6167" stroke-width="3"/><ellipse cx="157" cy="121" rx="146" ry="99" fill="none" stroke="#2d6167" stroke-dasharray="4 7" stroke-width="6"/><ellipse cx="157" cy="121" rx="134" ry="88" fill="#f9de9b" stroke="#2d6167" stroke-width="2"/>' +
+          food +
+          "</svg>"
+        );
+      }
+      let recipes = structuredClone(examples),
+        idx = 0,
+        servings = 2,
+        db,
+        draft,
+        busy = false,
+        rec,
+        media,
+        tock,
+        picking;
+      function init() {
+        return new Promise((resolve, reject) => {
+          const r = indexedDB.open("pinch-book", 1);
+          r.onupgradeneeded = () => r.result.createObjectStore("shelf");
+          r.onerror = () => reject(r.error);
+          r.onsuccess = () => {
+            db = r.result;
+            let get = db
+              .transaction("shelf")
+              .objectStore("shelf")
+              .get("recipes");
+            get.onsuccess = () => resolve(get.result);
+            get.onerror = () => reject(get.error);
+          };
+        });
+      }
+      async function persist(next, pos) {
+        let stored = false;
+        try {
+          await new Promise((ok, no) => {
+            const t = db.transaction("shelf", "readwrite");
+            t.oncomplete = ok;
+            t.onabort = no;
+            t.objectStore("shelf").put(next, "recipes");
+          });
+          stored = true;
+        } catch {
+          if (
+            !confirm(
+              "无法写入浏览器。要先临时保留本次更改吗？关闭前务必点「备份整本」。",
+            )
+          )
+            return false;
+        }
+        recipes = next;
+        idx = pos;
+        $("search").value = "";
+        show();
+        say(stored ? "已保存到此浏览器。" : "仅本次有效，请立即备份。");
+        return true;
+      }
+      function list() {
+        const q = $("search").value.trim().toLowerCase();
+        $("list").replaceChildren();
+        txt("count", recipes.length);
+        recipes.forEach((r, i) => {
+          if (
+            ![r.name, r.author, ...r.items.map((a) => a.name)]
+              .join(" ")
+              .toLowerCase()
+              .includes(q)
+          )
+            return;
+          let b = btn(r.name, () => {
+            idx = i;
+            show();
+          });
+          if (i === idx) b.className = "active";
+          b.append(
+            el("small", (r.author || "家传") + "　·　" + r.serves + " 人份"),
+          );
+          $("list").append(b);
+        });
+        if (!$("list").childElementCount) txt("list", "没找到，换个词试试。");
+      }
+      function audio(id, src) {
+        $(id).replaceChildren();
+        if (src) {
+          let a = el("audio");
+          a.controls = true;
+          a.src = src;
+          a.preload = "metadata";
+          $(id).append(a);
+        }
+      }
+      function zoom(src, name) {
+        $("big").src = src;
+        txt("caption", name);
+        $("zoom").showModal();
+      }
+      $("hide").onclick = () => $("zoom").close();
+      function shot(src, name) {
+        let b = btn("", () => zoom(src, name));
+        b.className = "shot";
+        let im = el("img");
+        im.alt = name;
+        im.src = src;
+        b.append(im);
+        return b;
+      }
+      function value(x) {
+        return x > 0 && x < 0.01 ? "<0.01" : String(+x.toFixed(2));
+      }
+      function amount(a) {
+        let q = (a.q * servings) / recipes[idx].serves;
+        return [
+          value(q) + " " + a.u,
+          a.k ? "约 " + value(q * a.k) + " " + a.unit : "",
+        ];
+      }
+      function measures() {
+        txt("people", servings + " 人份");
+        $("less").disabled = servings <= 1;
+        $("more").disabled = servings >= 50;
+        $("items").replaceChildren();
+        for (const a of recipes[idx].items) {
+          let row = el("div", null, "item"),
+            name = el("b", a.name),
+            [main, sub] = amount(a),
+            v = el("div", main);
+          if (a.pic) name.append(el("br"), shot(a.pic, a.name + " · " + a.u));
+          if (sub) v.append(el("small", sub));
+          row.append(name, v);
+          $("items").append(row);
+        }
+      }
+      const stamp = (s) =>
+        [Math.floor(s / 60), s % 60]
+          .map((v) => String(v).padStart(2, "0"))
+          .join(":");
+      function show() {
+        const r = recipes[idx];
+        $("tools").hidden = $("read").hidden = false;
+        $("edit").hidden = true;
+        audio("preview");
+        list();
+        servings = r.serves;
+        measures();
+        txt(
+          "by",
+          (r.author || "家里") +
+            " 的厨房　/　" +
+            String(idx + 1).padStart(2, "0"),
+        );
+        txt("title", r.name);
+        txt(
+          "sub",
+          r.items.length +
+            " 样食材　·　" +
+            r.steps.length +
+            " 步　·　原方 " +
+            r.serves +
+            " 人份",
+        );
+        txt("quote", r.note);
+        $("quote").hidden = !r.note;
+        audio("voice", r.sound);
+        $("art").replaceChildren();
+        if (r.pic) {
+          let im = el("img");
+          im.alt = r.name;
+          im.src = r.pic;
+          im.onclick = () => zoom(r.pic, r.name);
+          $("art").append(im);
+        } else if (r.art != null) $("art").innerHTML = plate(r.art);
+        else
+          $("art").innerHTML =
+            '<svg viewBox="0 0 300 200"><ellipse cx="150" cy="171" rx="65" ry="11" fill="#e9d5af"/><path d="M109 71q-22-17 0-39 M150 66q-22-17 0-47 M191 71q-22-17 0-39" fill="none" stroke="#d99c62" stroke-width="6" stroke-linecap="round"/><path d="M42 89a108 80 0 0 0 216 0Z" fill="#d44d2a"/><path d="M46 103H254" stroke="#ffe4b4" stroke-width="7" stroke-dasharray="10 5"/></svg>';
+        $("steps").replaceChildren();
+        r.steps.forEach((s, i) => {
+          let row = el("div", null, "step"),
+            box = el("div");
+          box.append(
+            el("span", heat[s.h] + (s.sec ? "　" + stamp(s.sec) : ""), "tag"),
+            el("p", s.text),
+          );
+          row.append(el("strong", String(i + 1).padStart(2, "0")), box);
+          $("steps").append(row);
+        });
+        txt(
+          "info",
+          r.sample
+            ? "示例菜谱 · 量具数值仅作示范，编辑后另存为新菜。"
+            : "私人菜谱 · 仅在此浏览器中保存",
+        );
+        $("delete").disabled = recipes.length === 1;
+        draw();
+      }
+      $("less").onclick = () => {
+        servings--;
+        measures();
+      };
+      $("more").onclick = () => {
+        servings++;
+        measures();
+      };
+      $("search").oninput = list;
+      $("print").onclick = () => window.print();
+      $("lucky").onclick = () => {
+        idx =
+          (idx + 1 + Math.floor(Math.random() * (recipes.length - 1))) %
+          recipes.length;
+        $("search").value = "";
+        show();
+        say("今晚就做「" + recipes[idx].name + "」吧！");
+      };
+      let last = -1;
+      function draw() {
+        let r = recipes[idx],
+          a = r.items[Math.floor(Math.random() * r.items.length)],
+          qs = [
+            "请" +
+              (r.author || "掌勺人") +
+              "回忆一下，第一次做这道菜时，把厨房弄成了什么样？",
+            "给「" + r.name + "」取一个能写进五星级菜单的名字。",
+            "猜一猜，家里谁能不用秤就量准「" + a.name + "」？量好再对答案。",
+            "把菜名换成三个表情，发给家人猜。",
+            "让最先吃完的人模仿家里喊开饭的声音。",
+            "每个人给这道菜选一首歌。明天做饭时放给厨师听。",
+            "讲一件你闻到这个味道就会想起来的小事。",
+          ];
+        last =
+          (last + 1 + Math.floor(Math.random() * (qs.length - 1))) % qs.length;
+        txt("challenge", qs[last]);
+      }
+      $("draw").onclick = draw;
+      $("delete").onclick = async () => {
+        if (
+          recipes.length > 1 &&
+          confirm("从本机移除「" + recipes[idx].name + "」及其照片和声音？")
+        )
+          await persist(
+            recipes.filter((_, i) => i !== idx),
+            0,
+          );
+      };
+      function field(box, label, a, key, type = "text", options = {}) {
+        let tag = el("label", label),
+          input = el(
+            Array.isArray(type)
+              ? "select"
+              : type === "area"
+                ? "textarea"
+                : "input",
+          );
+        if (Array.isArray(type))
+          type.forEach((v, i) => input.add(new Option(v, key === "h" ? i : v)));
+        else if (type !== "area") input.type = type;
+        Object.assign(input, options);
+        input.value = a[key] || (key === "h" || key === "sec" ? 0 : "");
+        input.oninput = () =>
+          (a[key] =
+            type === "number" || key === "h" ? +input.value : input.value);
+        tag.append(input);
+        box.append(tag);
+      }
+      function renderRows() {
+        $("ingredients").replaceChildren();
+        $("method").replaceChildren();
+        draft.items.forEach((a, i) => {
+          let box = el("div", null, "box"),
+            row = el("div", null, "fields");
+          field(row, "食材", a, "name", "text", {
+            required: true,
+            maxLength: 32,
+          });
+          field(row, "份量", a, "q", "number", {
+            required: true,
+            min: 0.001,
+            max: 99999,
+            step: "any",
+          });
+          field(row, "单位 / 量具", a, "u", "text", {
+            required: true,
+            maxLength: 18,
+            placeholder: "小勺",
+          });
+          field(row, "每单位约", a, "k", "number", {
+            min: 0,
+            max: 99999,
+            step: "any",
+          });
+          field(row, "折算单位", a, "unit", ["毫升", "克"]);
+          let del = btn("移除", () => {
+            draft.items.splice(i, 1);
+            renderRows();
+          });
+          del.disabled = draft.items.length === 1;
+          row.append(del);
+          box.append(row);
+          let bar = el("div", null, "flex");
+          bar.append(
+            btn(a.pic ? "更换照片" : "＋ 拍量具或食材", () => pick(a)),
+          );
+          if (a.pic)
+            bar.append(
+              shot(a.pic, a.name || "量具"),
+              btn("去掉照片", () => {
+                delete a.pic;
+                renderRows();
+              }),
+            );
+          box.append(bar);
+          $("ingredients").append(box);
+        });
+        draft.steps.forEach((a, i) => {
+          let row = el("div", null, "way box");
+          field(row, "第 " + (i + 1) + " 步", a, "text", "area", {
+            required: true,
+            maxLength: 800,
+          });
+          field(row, "火候", a, "h", heat);
+          field(row, "计时（秒）", a, "sec", "number", { min: 0, max: 86400 });
+          let up = btn("上移", () => {
+            [draft.steps[i - 1], draft.steps[i]] = [a, draft.steps[i - 1]];
+            renderRows();
+          });
+          up.disabled = !i;
+          let del = btn("移除", () => {
+            draft.steps.splice(i, 1);
+            renderRows();
+          });
+          del.disabled = draft.steps.length === 1;
+          row.append(up, del);
+          $("method").append(row);
+        });
+        $("add").disabled = draft.items.length >= 40;
+        $("nextStep").disabled = draft.steps.length >= 40;
+      }
+      function addItem() {
+        draft.items.push({ name: "", q: 1, u: "", k: 0, unit: "毫升" });
+      }
+      function addStep() {
+        draft.steps.push({ text: "", h: 0, sec: 0 });
+      }
+      $("add").onclick = () => {
+        addItem();
+        renderRows();
+        $("ingredients").lastElementChild.querySelector("input").focus();
+      };
+      $("nextStep").onclick = () => {
+        addStep();
+        renderRows();
+        $("method").lastElementChild.querySelector("textarea").focus();
+      };
+      let replacing;
+      function edit(copy) {
+        replacing = copy && !recipes[idx].sample;
+        draft = copy
+          ? structuredClone(recipes[idx])
+          : { name: "", author: "", note: "", serves: 2, items: [], steps: [] };
+        if (!copy) {
+          addItem();
+          addStep();
+        }
+        delete draft.sample;
+        $("tools").hidden = $("read").hidden = true;
+        $("edit").hidden = false;
+        txt(
+          "editing",
+          replacing ? "编辑家常菜" : copy ? "从示例另存一份" : "记一道菜",
+        );
+        for (let [id, key] of Object.entries({
+          dish: "name",
+          author: "author",
+          note: "note",
+          serves: "serves",
+        }))
+          $(id).value = draft[key];
+        txt("duration", "");
+        audio("voice");
+        syncMedia();
+        renderRows();
+        window.scrollTo(0, 0);
+        $("dish").focus();
+      }
+      $("new").onclick = () => edit(false);
+      $("change").onclick = () => edit(true);
+      $("cancel").onclick = () => {
+        if (confirm("放弃本次编辑？")) {
+          if (rec?.state === "recording") rec.stop();
+          release();
+          draft = null;
+          show();
+        }
+      };
+      function syncMedia() {
+        $("cover").replaceChildren();
+        if (draft.pic)
+          $("cover").append(
+            shot(draft.pic, "成品"),
+            btn("移除", () => {
+              delete draft.pic;
+              syncMedia();
+            }),
+          );
+        audio("preview", draft.sound);
+        $("removeAudio").hidden = !draft.sound;
+      }
+      function pick(a) {
+        picking = a;
+        $("picture").value = "";
+        $("picture").click();
+      }
+      $("photo").onclick = () => pick(draft);
+      function readData(f) {
+        return new Promise((ok, no) => {
+          let reader = new FileReader();
+          reader.onload = () => ok(reader.result);
+          reader.onerror = no;
+          reader.readAsDataURL(f);
+        });
+      }
+      function lock(on) {
+        busy = on;
+        for (let id of [
+          "save",
+          "upload",
+          "removeAudio",
+          "photo",
+          "record",
+          "cancel",
+        ])
+          $(id).disabled = on;
+        txt("saveMessage", on ? "正在处理媒体…" : "保存在此浏览器，记得备份。");
+      }
+      $("picture").onchange = async (e) => {
+        let f = e.target.files[0];
+        if (!f || busy) return;
+        let a = picking;
+        lock(true);
+        try {
+          if (f.size > 30e6) throw Error();
+          let img = await createImageBitmap(f),
+            c = el("canvas"),
+            ratio = Math.min(1, 1280 / Math.max(img.width, img.height));
+          c.width = Math.max(1, Math.round(img.width * ratio));
+          c.height = Math.max(1, Math.round(img.height * ratio));
+          c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+          img.close();
+          a.pic = c.toDataURL("image/jpeg", 0.82);
+          syncMedia();
+          renderRows();
+        } catch {
+          say("图片无法读取，试试 30 MB 内的 JPG 或 PNG。");
+        } finally {
+          lock(false);
+        }
+      };
+      $("upload").onclick = () => {
+        $("sound").value = "";
+        $("sound").click();
+      };
+      $("sound").onchange = async (e) => {
+        let f = e.target.files[0];
+        if (!f || busy) return;
+        lock(true);
+        try {
+          if (!/^audio\//.test(f.type) || f.size > 5e6) throw Error();
+          draft.sound = await readData(f);
+          syncMedia();
+          txt("duration", "如无法播放，请换用 MP3。");
+        } catch {
+          say("请选择 5 MB 以内的音频。");
+        } finally {
+          lock(false);
+        }
+      };
+      $("removeAudio").onclick = () => {
+        delete draft.sound;
+        syncMedia();
+        txt("duration", "");
+      };
+      function release() {
+        clearInterval(tock);
+        media?.getTracks().forEach((t) => t.stop());
+        media = null;
+      }
+      $("record").onclick = async () => {
+        if (rec?.state === "recording") {
+          rec.stop();
+          return;
+        }
+        lock(true);
+        let owner = draft;
+        try {
+          if (!window.MediaRecorder) throw Error();
+          media = await navigator.mediaDevices.getUserMedia({ audio: true });
+          let r = (rec = new MediaRecorder(media));
+          let parts = [];
+          r.ondataavailable = (e) => {
+            if (e.data.size) parts.push(e.data);
+          };
+          r.onstop = async () => {
+            release();
+            try {
+              let blob = new Blob(parts, { type: r.mimeType.split(";")[0] });
+              if (!blob.size || blob.size > 5e6) throw Error();
+              if (owner === draft) {
+                owner.sound = await readData(blob);
+                syncMedia();
+              }
+            } catch {
+              say("录音未保存，请重试或导入音频。");
+            } finally {
+              lock(false);
+              txt("record", "● 录一段");
+            }
+          };
+          r.start();
+          let at = Date.now();
+          txt("record", "■ 停止录音");
+          $("record").disabled = false;
+          txt("duration", "00:00");
+          tock = setInterval(() => {
+            let s = Math.floor((Date.now() - at) / 1000);
+            txt("duration", stamp(s));
+            if (s >= 120 && r.state === "recording") r.stop();
+          }, 250);
+        } catch {
+          release();
+          lock(false);
+          say("无法使用麦克风，可在 HTTPS 允许录音，或导入音频。");
+        }
+      };
+      window.addEventListener("pagehide", release);
+
+      function check(r) {
+        function str(s, n, required = true) {
+          if (typeof s !== "string" || s.length > n || (required && !s.trim()))
+            throw Error();
+          return s.trim();
+        }
+        function number(v, min, max, int = false) {
+          if (
+            !Number.isFinite(v) ||
+            v < min ||
+            v > max ||
+            (int && !Number.isInteger(v))
+          )
+            throw Error();
+          return v;
+        }
+        function picture(s) {
+          if (!s) return;
+          if (
+            typeof s !== "string" ||
+            s.length > 4000000 ||
+            !/^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/.test(s)
+          )
+            throw Error();
+          return s;
+        }
+        if (
+          !Array.isArray(r.items) ||
+          !Array.isArray(r.steps) ||
+          !r.items.length ||
+          r.items.length > 40 ||
+          !r.steps.length ||
+          r.steps.length > 40
+        )
+          throw Error();
+        const x = {
+          name: str(r.name, 45),
+          author: str(r.author, 30, false),
+          note: str(r.note, 160, false),
+          serves: number(r.serves, 1, 50, true),
+          pic: picture(r.pic),
+          items: r.items.map((a) => ({
+            name: str(a.name, 32),
+            u: str(a.u, 18),
+            q: number(a.q, 0.001, 99999),
+            k: number(a.k, 0, 99999),
+            unit: a.unit === "克" ? "克" : "毫升",
+            pic: picture(a.pic),
+          })),
+          steps: r.steps.map((a) => ({
+            text: str(a.text, 800),
+            h: number(a.h, 0, heat.length - 1, true),
+            sec: number(a.sec, 0, 86400, true),
+          })),
+        };
+        if (r.art != null) x.art = number(r.art, 0, 2, true);
+        if (r.sound) {
+          if (
+            typeof r.sound !== "string" ||
+            r.sound.length > 7000000 ||
+            !/^data:audio\/[a-z0-9.+_-]+;base64,[A-Za-z0-9+/]+=*$/i.test(
+              r.sound,
+            )
+          )
+            throw Error();
+          x.sound = r.sound;
+        }
+        return x;
+      }
+      $("edit").onsubmit = async (e) => {
+        e.preventDefault();
+        if (busy) return;
+        Object.assign(draft, {
+          name: $("dish").value,
+          author: $("author").value,
+          note: $("note").value,
+          serves: +$("serves").value,
+        });
+        try {
+          let x = check(draft),
+            next = recipes.slice();
+          if (replacing) next[idx] = x;
+          else next.unshift(x);
+          lock(true);
+          if (await persist(next, replacing ? idx : 0)) {
+            draft = null;
+            window.scrollTo(0, 0);
+          }
+        } catch {
+          say("请检查菜名、食材、单位和步骤，内容不能为空。");
+        } finally {
+          lock(false);
+        }
+      };
+      function backup(data, name) {
+        let a = el("a");
+        a.href = URL.createObjectURL(
+          new Blob([JSON.stringify({ pinch: 1, recipes: data })], {
+            type: "application/json",
+          }),
+        );
+        a.download = name + ".pinch.json";
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+      }
+      $("backup").onclick = () => backup(recipes, "家庭菜谱");
+      $("import").onclick = () => {
+        $("input").value = "";
+        $("input").click();
+      };
+      $("input").onchange = async (e) => {
+        const f = e.target.files[0];
+        if (!f) return;
+        try {
+          let body = JSON.parse(await f.text());
+          if (
+            body.pinch !== 1 ||
+            !Array.isArray(body.recipes) ||
+            !body.recipes.length
+          )
+            throw Error();
+          let next = body.recipes.map(check);
+          const key = (r) => JSON.stringify(check(r)),
+            seen = new Set(recipes.map(key));
+          next = next.filter((r) => {
+            let k = key(r);
+            if (seen.has(k)) return false;
+            seen.add(k);
+            return true;
+          });
+          if (!next.length) return say("菜谱已在本机，无需重复导入。");
+          if (
+            confirm(
+              "将添加 " +
+                next.length +
+                " 道菜，保留现有菜谱。请仅导入信任的备份。",
+            )
+          )
+            await persist([...next, ...recipes], 0);
+        } catch {
+          say("导入失败，请选择完整的 Pinch 菜谱文件。");
+        }
+      };
+      $("share").onclick = () => $("give").showModal();
+      $("close").onclick = () => $("give").close();
+      $("single").onclick = () => {
+        backup([recipes[idx]], recipes[idx].name);
+        $("give").close();
+      };
+      $("plain").onclick = async () => {
+        const r = recipes[idx];
+        let s = [
+          r.name + " · " + servings + " 人份",
+          r.note,
+          ...r.items.map((a) => a.name + " " + amount(a).join(" ")),
+          ...r.steps.map(
+            (a, i) =>
+              i +
+              1 +
+              ". " +
+              heat[a.h] +
+              (a.sec ? " " + stamp(a.sec) : "") +
+              " " +
+              a.text,
+          ),
+        ].join("\n");
+        $("give").close();
+        try {
+          await navigator.clipboard.writeText(s);
+          say("用量和步骤已复制。");
+        } catch {
+          prompt("请复制菜谱", s);
+        }
+      };
+      let current = 0,
+        remain = 0,
+        until = 0,
+        loop,
+        beep;
+      function halt() {
+        clearInterval(loop);
+        loop = null;
+        until = 0;
+        txt("start", "开始计时");
+      }
+      function clock() {
+        txt("clock", stamp(remain));
+      }
+      function reset() {
+        halt();
+        remain = recipes[idx].steps[current].sec;
+        clock();
+        txt("remind", "计时仅供参考，做菜时请留意火候，保持页面打开。");
+        for (let id of ["start", "reset", "clock"]) $(id).hidden = !remain;
+      }
+      function stage() {
+        const r = recipes[idx],
+          s = r.steps[current];
+        txt("stage", r.name + "　" + (current + 1) + " / " + r.steps.length);
+        txt("instruction", s.text);
+        txt("fire", heat[s.h]);
+        $("back").disabled = !current;
+        txt(
+          "forward",
+          current === r.steps.length - 1 ? "开饭啦！" : "下一步 →",
+        );
+        reset();
+      }
+      $("start").onclick = () => {
+        if (loop) {
+          remain = Math.max(0, Math.ceil((until - Date.now()) / 1000));
+          halt();
+          clock();
+          txt("start", "继续");
+          return;
+        }
+        if (!remain) reset();
+        try {
+          beep ??= new AudioContext();
+          beep.resume();
+        } catch {}
+        until = Date.now() + remain * 1000;
+        txt("start", "暂停");
+        loop = setInterval(() => {
+          remain = Math.max(0, Math.ceil((until - Date.now()) / 1000));
+          clock();
+          if (!remain) {
+            halt();
+            txt("remind", "时间到！看看锅里怎么样了。");
+            if (beep) {
+              let osc = beep.createOscillator(),
+                gain = beep.createGain();
+              gain.gain.value = 0.09;
+              osc.connect(gain).connect(beep.destination);
+              osc.start();
+              osc.stop(beep.currentTime + 0.5);
+            }
+          }
+        }, 150);
+      };
+      $("reset").onclick = reset;
+      $("cook").onclick = () => {
+        current = 0;
+        $("voice").querySelector("audio")?.pause();
+        audio("listen", recipes[idx].sound);
+        $("amounts").replaceChildren(
+          ...recipes[idx].items.map((a) =>
+            el("p", a.name + "　" + amount(a).join("　")),
+          ),
+        );
+        stage();
+        $("kitchen").showModal();
+      };
+      $("kitchen").onclose = () => {
+        halt();
+        audio("listen");
+      };
+      $("exit").onclick = () => $("kitchen").close();
+      $("back").onclick = () => {
+        current--;
+        stage();
+      };
+      $("forward").onclick = () => {
+        if (current === recipes[idx].steps.length - 1) {
+          $("kitchen").close();
+          draw();
+          say("开饭！抽一张饭桌小纸条吧。");
+        } else {
+          current++;
+          stage();
+        }
+      };
+      $("read").inert = $("tools").inert = true;
+      init()
+        .then((data) => {
+          if (data?.length) recipes = data;
+        })
+        .catch(() => say("本机存储不可用，请用备份保留菜谱。"))
+        .finally(() => {
+          show();
+          $("read").inert = $("tools").inert = false;
+        });
+    </script>
+  </body>
+</html>
