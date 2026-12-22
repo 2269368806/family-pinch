@@ -44,6 +44,11 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as tmp:
         test("document.documentElement.scrollWidth<=innerWidth")
 
     wait("!$('read').inert")
+    click("#fridge")
+    fill("#stock", "西红柿 鸡蛋")
+    test("$('suggest').firstChild.textContent.includes('番茄炒蛋')")
+    assert "\n□ 葱花" in download("#suggest .box button:last-child").decode()
+    click("#suggest button")
     click("#more")
     test("$('items').innerText.includes('3 克')")
     click("#change")
@@ -67,7 +72,7 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as tmp:
     click("#save")
     wait("!$('read').hidden && $('title').textContent==='Memory'")
     page.reload()
-    wait("!$('read').inert && recipes.length===4")
+    wait("!$('read').inert && recipes.length===13")
     test(
         "recipes[0].sound.startsWith('data:audio/') && recipes[0].items[0].pic.startsWith('data:image/')"
     )
@@ -84,10 +89,10 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as tmp:
     assert b"Memory" in item and b"data:audio/" in item
     assert b"Memory" in download("#backup")
     click("#delete")
-    wait("recipes.length===3")
+    wait("recipes.length===12")
     data = {"name": "book.json", "mimeType": "application/json", "buffer": item}
     page.set_input_files("#input", data)
-    wait("recipes.length===4")
+    wait("recipes.length===13")
     fill("#search", "Memory")
     test("$('list').children.length===1")
     click("#new")
@@ -96,11 +101,11 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as tmp:
     fill("#ingredients label:nth-child(3) input", "L")
     fill("#method textarea", "Boil")
     click("#save")
-    wait("recipes.length===5")
+    wait("recipes.length===14")
     test("recipes[0].items[0].q===1")
     page.set_input_files("#input", {**data, "buffer": b'{"pinch":1,"recipes":[{}]}'})
     wait("$('notice').textContent.includes('导入失败')")
-    test("recipes.length===5")
+    test("recipes.length===14")
 
     assert not errors, errors
     browser.close()

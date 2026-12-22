@@ -611,7 +611,8 @@
           />
           <div id="list"></div>
           <div class="all">
-            <button id="lucky" class="flat">⚄　今天吃哪道？</button>
+            <button id="fridge" class="primary">冰箱里有什么？</button
+            ><button id="lucky" class="flat">⚄　今天吃哪道？</button>
           </div>
         </aside>
         <article>
@@ -735,6 +736,23 @@
       PINCH　 /　家庭菜谱簿　
       ·　内容只存当前浏览器，清理数据前请备份。浏览器之间可用备份文件搬家。
     </footer>
+    <dialog id="pantry">
+      <div class="flex spread">
+        <h2>冰箱里有什么？</h2>
+        <button id="shut">关闭</button>
+      </div>
+      <p class="muted" style="margin: 12px 0">
+        输入食材，用空格隔开。会从你的菜谱和 12
+        道家常菜中按名称匹配，份量请自己核对。
+      </p>
+      <input id="stock" placeholder="西红柿 鸡蛋" aria-label="已有食材" />
+      <div class="flex" id="commonFood" style="margin: 12px 0"></div>
+      <label
+        ><input id="basics" type="checkbox" checked style="width: auto" />
+        家里有油、盐和水</label
+      >
+      <div id="suggest"></div>
+    </dialog>
     <dialog id="zoom">
       <div class="flex spread">
         <b id="caption"></b><button id="hide">关闭</button>
@@ -877,12 +895,173 @@
             ["压碎几块南瓜，搅匀后稍晾再喝。", 6],
           ],
         ],
+        [
+          "虾仁蒸蛋",
+          "姨妈",
+          "蛋液过筛，上锅前盖个盘，嫩得像布丁。",
+          2,
+          [
+            ["鸡蛋", 2, "个"],
+            ["温水", 150, "毫升"],
+            ["虾仁", 6, "只"],
+            ["盐", 1, "克"],
+          ],
+          [
+            ["虾仁去虾线洗净，蛋打散后加温水和盐，过筛装浅碗。", 0],
+            ["水开后盖盘入锅蒸到表面凝固。", 2, 480],
+            ["放入虾仁继续蒸，直到蛋液完全凝固、虾仁中心熟透。", 3, 360],
+          ],
+        ],
+        [
+          "醋溜土豆丝",
+          "爸爸",
+          "锅边淋醋，香气才出得来。",
+          2,
+          [
+            ["土豆", 2, "个"],
+            ["米醋", 15, "毫升"],
+            ["蒜", 2, "瓣"],
+            ["食用油", 12, "毫升"],
+            ["盐", 2, "克"],
+          ],
+          [
+            ["土豆削皮切细丝，冲洗淀粉后沥干，蒜拍碎。", 0],
+            ["热锅放油，炒香蒜，倒入土豆丝翻炒到断生。", 4, 180],
+            ["沿锅边淋醋，放盐翻匀至熟。", 4, 60],
+          ],
+        ],
+        [
+          "番茄豆腐汤",
+          "奶奶",
+          "留几块番茄最后下，汤里就能吃到两种口感。",
+          2,
+          [
+            ["番茄", 2, "个"],
+            ["嫩豆腐", 200, "克"],
+            ["清水", 500, "毫升"],
+            ["盐", 2, "克"],
+            ["食用油", 8, "毫升"],
+          ],
+          [
+            ["番茄切小块，豆腐切丁。", 0],
+            ["热油炒大部分番茄至出汁，加水煮开。", 4, 180],
+            ["加入豆腐和余下番茄，煮熟加盐。", 3, 300],
+          ],
+        ],
+        [
+          "黄瓜拌木耳",
+          "大姐",
+          "黄瓜拍裂了再切，才挂得住醋汁。",
+          2,
+          [
+            ["黄瓜", 1, "根"],
+            ["鲜木耳", 80, "克"],
+            ["蒜", 2, "瓣"],
+            ["米醋", 10, "毫升"],
+            ["生抽", 8, "毫升"],
+          ],
+          [
+            ["洗净鲜木耳，摘去硬根，沸水中煮熟，沥干晾凉。", 5, 300],
+            ["洗净黄瓜，用干净刀板拍裂切段。蒜剁成末。", 0],
+            ["木耳与黄瓜混合，拌入蒜、醋和生抽，现拌现吃。", 0],
+          ],
+        ],
+        [
+          "隔夜饭变蛋炒饭",
+          "哥哥",
+          "饭先拨松，再进锅，别把饭粒压成饼。",
+          2,
+          [
+            ["熟米饭", 2, "碗"],
+            ["鸡蛋", 2, "个"],
+            ["葱花", 1, "把"],
+            ["食用油", 12, "毫升"],
+            ["盐", 2, "克"],
+          ],
+          [
+            ["用新鲜米饭或及时冷藏且保存妥当的米饭。蛋打散，米饭拨松。", 0],
+            [
+              "热锅加油炒散蛋液，加米饭不断翻炒至中心热透，蛋完全熟透。",
+              4,
+              240,
+            ],
+            ["放盐和葱花，翻匀出锅。", 3, 30],
+          ],
+        ],
+        [
+          "焦糖香蕉吐司",
+          "姐姐",
+          "香蕉边缘微微焦黄的时候最香。",
+          1,
+          [
+            ["香蕉", 1, "根"],
+            ["吐司", 2, "片"],
+            ["黄油", 8, "克"],
+            ["白糖", 4, "克"],
+          ],
+          [
+            ["香蕉切片，平底锅融化一半黄油。", 1],
+            ["放入吐司煎到两面金黄，取出。", 2, 120],
+            ["剩下的黄油里放入香蕉，撒糖，煎到微焦后铺在吐司上。", 1, 90],
+          ],
+        ],
+        [
+          "可乐鸡翅",
+          "小叔",
+          "最后收汁别走开，当心糖粘锅。",
+          3,
+          [
+            ["鸡翅中", 9, "只"],
+            ["可乐", 330, "毫升"],
+            ["生抽", 18, "毫升"],
+            ["姜", 3, "片"],
+          ],
+          [
+            ["鸡翅擦干，备好姜片，处理生肉后洗手并清洁刀板。", 0],
+            ["不粘锅煎鸡翅至两面金黄，加入姜片、生抽和可乐，烧开。", 3, 300],
+            ["盖锅焖煮，确认鸡翅中心达到 74°C，再开盖翻动收汁。", 2, 1200],
+          ],
+        ],
+        [
+          "香菇焖青菜",
+          "外公",
+          "菜梗先下，叶子后放。",
+          2,
+          [
+            ["青菜", 300, "克"],
+            ["鲜香菇", 5, "朵"],
+            ["蒜", 2, "瓣"],
+            ["食用油", 12, "毫升"],
+            ["盐", 2, "克"],
+          ],
+          [
+            ["青菜洗净分开梗和叶，香菇洗净切片，蒜切末。", 0],
+            ["热油炒蒜和香菇，添少量水焖到香菇熟透。", 3, 300],
+            ["放菜梗炒软，再放菜叶，加盐翻炒至熟。", 4, 120],
+          ],
+        ],
+        [
+          "牛奶燕麦粥",
+          "妈妈",
+          "关火焖一下，比一直煮更绵。",
+          1,
+          [
+            ["即食燕麦", 40, "克"],
+            ["牛奶", 220, "毫升"],
+            ["香蕉", 0.5, "根"],
+          ],
+          [
+            ["牛奶加热到边缘微冒泡，倒入即食燕麦。", 1],
+            ["边煮边搅拌，按包装说明煮熟，注意防溢。", 1, 120],
+            ["关火焖一会，加入香蕉片。", 6, 60],
+          ],
+        ],
       ].map(([name, author, note, serves, items, steps], i) => ({
         name,
         author,
         note,
         serves,
-        art: i,
+        art: i < 3 ? i : undefined,
         items: items.map(([name, q, u, k = 0, unit = "毫升"]) => ({
           name,
           q,
@@ -1749,6 +1928,139 @@
           show();
           $("read").inert = $("tools").inert = false;
         });
+      const alias = (s) =>
+        ({
+          __proto__: null,
+          西红柿: "番茄",
+          洋芋: "土豆",
+          马铃薯: "土豆",
+          蛋: "鸡蛋",
+          油: "食用油",
+          水: "清水",
+          米饭: "熟米饭",
+          饭: "熟米饭",
+          大蒜: "蒜",
+          面包: "吐司",
+          豆腐: "嫩豆腐",
+          燕麦: "即食燕麦",
+          香菇: "鲜香菇",
+        })[s] || s;
+      function matchFood() {
+        const have = new Set(
+          $("stock")
+            .value.split(/[、，,\s]+/)
+            .filter(Boolean)
+            .map(alias),
+        );
+        const all = [
+          ...recipes,
+          ...examples.filter(
+            (e) => !recipes.some((r) => r.sample && e.name === r.name),
+          ),
+        ];
+        const ignore = $("basics").checked
+          ? ["食用油", "盐", "清水", "温水"]
+          : [];
+        const results = all
+          .map((r) => {
+            const names = r.items
+              .map((a) => a.name)
+              .filter((s) => !ignore.includes(alias(s)));
+            const missing = names.filter((s) => !have.has(alias(s)));
+            return { r, missing, matched: names.length - missing.length };
+          })
+          .filter((v) => !have.size || v.matched > 0)
+          .sort(
+            (a, b) =>
+              a.missing.length - b.missing.length || b.matched - a.matched,
+          );
+        $("suggest").replaceChildren();
+        if (!results.length)
+          txt("suggest", "没找到相同食材，试试上面的常见食材。");
+        for (let { r, missing, matched } of results) {
+          const inside = recipes.indexOf(r);
+          const card = el("div", null, "box");
+          card.append(
+            el("b", r.name + "　·　" + r.serves + " 人份"),
+            el(
+              "p",
+              missing.length ? "还差 " + missing.join("、") : "食材齐了！",
+              "muted",
+            ),
+          );
+          const bar = el("div", null, "flex");
+          bar.style.marginTop = "8px";
+          bar.append(
+            btn(inside < 0 ? "加入我的菜谱" : "看看做法", async () => {
+              if (inside < 0) {
+                if (!(await persist([structuredClone(r), ...recipes], 0)))
+                  return;
+              } else {
+                idx = inside;
+                $("search").value = "";
+                show();
+              }
+              $("pantry").close();
+              window.scrollTo(0, 0);
+            }),
+          );
+          if (missing.length)
+            bar.append(
+              btn("缺料清单 ↓", () => {
+                const a = el("a");
+                a.href = URL.createObjectURL(
+                  new Blob(
+                    [
+                      r.name +
+                        " · " +
+                        r.serves +
+                        " 人份\n" +
+                        r.items
+                          .filter((x) => missing.includes(x.name))
+                          .map((x) => "□ " + x.name + "  " + x.q + " " + x.u)
+                          .join("\n"),
+                    ],
+                    { type: "text/plain;charset=utf-8" },
+                  ),
+                );
+                a.download = "去买菜.txt";
+                a.click();
+                setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+              }),
+            );
+          card.append(bar);
+          $("suggest").append(card);
+        }
+      }
+      $("fridge").onclick = () => {
+        matchFood();
+        $("pantry").showModal();
+      };
+      $("shut").onclick = () => $("pantry").close();
+      $("stock").oninput = $("basics").onchange = matchFood;
+      for (const food of [
+        "番茄",
+        "鸡蛋",
+        "土豆",
+        "牛奶",
+        "香蕉",
+        "鸡翅中",
+        "米饭",
+      ]) {
+        $("commonFood").append(
+          btn(food, () => {
+            let a = new Set(
+              $("stock")
+                .value.split(/[、，,\s]+/)
+                .filter(Boolean),
+            );
+            if (a.has(food)) a.delete(food);
+            else a.add(food);
+            $("stock").value = Array.from(a).join(" ");
+            matchFood();
+          }),
+        );
+      }
     </script>
   </body>
 </html>
